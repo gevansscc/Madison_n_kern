@@ -1,0 +1,52 @@
+# Madison & Kern
+
+An 8-bit, 1960s ad agency trivia game about graphic design. Type an answer to each of seven prompts; the rarer it is, the higher your elevator goes.
+
+## Edit the questions
+
+Everything lives in the `questions` folder, one file per topic. On GitHub, open a file, click the pencil, make your change and click **Commit changes**. The live game picks it up within a few minutes.
+
+A question looks like this:
+
+```
+## Name a way of binding pages together
+- 10: Staple = Stapled, Spiral
+- 15: Saddle stitch, Hardcover = Hardback
+- 100: Girdle book
+```
+
+- `## ` starts a question.
+- The number is the score: **10, 15, 30, 60, 85 or 100**. Common answers score low, rare ones high. You can leave a score out.
+- Commas separate answers.
+- `=` adds other spellings of the same answer. The first one is what players see.
+- An answer can't contain a comma or an equals sign.
+- For questions about people, add the line `- surnames: yes` so a surname alone is accepted.
+
+You don't need to list capital letters, accents, hyphens, plurals or small typos. The game already allows for those.
+
+**Remove a question:** delete its `## ` line and the lines under it.
+
+**Add a topic:** add a new file to `questions`, then add a line for it in `questions/topics.json`. A topic needs at least 7 questions to be playable on its own.
+
+**Check your work:** open `check.html` on the live site. It lists mistakes with line numbers, lets you try an answer, and links to each file.
+
+Adding, removing or rewording questions reshuffles the daily game, so edit outside class time if students are comparing scores that day.
+
+## Put it online
+
+In the repository, go to **Settings > Pages**. Under **Build and deployment**, choose **Deploy from a branch**, then `main` and `/ (root)`, and save. Keep the empty `.nojekyll` file: without it GitHub may convert the question files and the game can't read them.
+
+## Run it on your computer
+
+Browsers won't load the question files if you double-click `index.html`. In this folder, run `python3 -m http.server`, then open `http://localhost:8000`.
+
+## Files
+
+| File | What it does |
+| --- | --- |
+| `questions/` | The questions and answers |
+| `check.html` | Finds mistakes in the questions |
+| `bank.js` | Loads questions and matches answers |
+| `game.js` | Rules, scoring and screens |
+| `scene.js` | The pixel-art tower |
+| `board.js` | The leaderboard, which only works in the claude.ai version |
