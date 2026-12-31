@@ -50,7 +50,7 @@ When you change a `.js` file, raise the `?v=` number on the script lines at the 
 
 ## Change the music
 
-There is one track for each sky: `day.mp3`, `evening.mp3` and `night.mp3` in the `music` folder. The Sound button turns the music and the sound effects on or off together, and both start off.
+There is one track for each sky: `day.mp3`, `evening.mp3` and `night.mp3` in the `music` folder. The speaker button turns the music, the sound effects and the moving scene on or off together. They start on, and the music begins at the player's first tap or key press.
 
 To use your own, put an MP3 in that folder and change its file name at the top of `music.js`. Delete that line's `loop` part so the whole file repeats. Only use music you have the right to share. The three tracks included were written for this game.
 
