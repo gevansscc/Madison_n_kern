@@ -36,33 +36,34 @@ car: ['..........kkkkkkkkk...........','.........kbbbbkbbbbk..........','.......
   }
   function draw(t) {
     drawT = t;
-    const cam = alt * FH, base = Math.round(H * (small ? .9 : .87) - (small ? H * .22 : H * .3) * Math.min(1, alt / 5));
+    const cam = alt * FH, up = Math.min(1, alt / 5), curb = H * (small ? .9 : .87), shift = H * (small ? .22 : .3) * up, ground = Math.round(curb - shift);
+    // floor L sits on the roof of the Centre, POD pixels above the street
+    const POD = 57, base = Math.round(Math.max(FH + 1, curb - POD) * (1 - up) + (curb - shift) * up);
     const Y = wy => Math.round(base - wy + cam);
     for (let i = 0; i < 7; i++) R(0, i * H / 7, W, H / 7 + 1, sky(alt / 70 * 4.2 + (6 - i) * .1));
     if (alt > 22) for (let i = 0; i < 60; i++) if (hash(i, 5) < (alt - 22) / 40) R(hash(i, 1) * W, hash(i, 2) * H * .8, 1, 1, hash(i, (t / 600 | 0) % 9) > .15 ? C.c : C.g);
     const rw = small ? 40 : 42, rooms = small ? 1 : Math.max(1, Math.min(2, ((W * .4 - 30) / (rw + 3)) | 0)), tw = 30 + rooms * (rw + 3) + 3, tx = Math.round(small ? W - tw - 3 : W - tw - W * .04), sh = 26;
-    const k = small ? .5 : Math.min(1.1, H / 260), shore = Math.round(base - (small ? 15 : 34) + cam * (small ? .02 : .055)), rx = small ? tx * .66 : (W * .49 + tx) / 2, night = Math.min(1, alt / 40);
+    const k = small ? .5 : Math.min(1.1, H / 260), shore = Math.round(ground - (small ? 15 : 34) + cam * (small ? .02 : .055)), rx = small ? tx * .66 : (W * .49 + tx) / 2, night = Math.min(1, alt / 40);
     const sr = small ? 13 : 30, sunY = shore - (small ? 34 : 128) * k * (small ? 2 : 1) + alt * (small ? 1.6 : 4); // the sun sets as you ride up
     disc(small ? rx - 12 : rx - 26, sunY, sr, C.g); if (alt > 38) disc(W * (small ? .12 : .56), H * .13 + (70 - alt) * -3, small ? 6 : 12, C.c);
     geese(t); detroit(shore, k, rx, night); if (!small) bridge(shore, k, night); river(shore, k, rx, sr, night, t);
     // tower
     const f0 = Math.max(0, Math.floor((cam + base - H) / FH) - 1), f1 = Math.min(70, Math.ceil((cam + base) / FH) + 1);
-    R(tx - 3, Y(71 * FH), tw + 6, 71 * FH, C.k);
+    R(tx - 3, Y(71 * FH), tw + 6, 71 * FH + POD, C.k);
     g.font = '8px "Press Start 2P"'; g.textBaseline = 'top'; g.textAlign = 'center';
     for (let f = f0; f <= f1; f++) {
       const y = Y((f + 1) * FH); R(tx, y + 2, sh, FH - 2, '#2a1d30'); R(tx + 2, y + 2, 1, FH - 2, '#4a3350'); R(tx + sh - 3, y + 2, 1, FH - 2, '#4a3350');
       g.fillStyle = '#8f7362'; g.fillText(f || 'L', tx + sh / 2 + 1, y + 13);
-      for (let k = 0; k < rooms; k++) { const x = tx + sh + 3 + k * (rw + 3);
-        if (f) office(x, y + 2, rw, f, k); else { R(x, y + 2, rw, FH - 2, '#8c4a2a'); R(x + 4, y + 8, rw - 8, FH - 8, C.g); R(x + rw / 2 - 1, y + 8, 2, FH - 8, C.k); R(x + 7, y + 11, 11, FH - 14, C.c); R(x + rw - 18, y + 11, 11, FH - 14, C.c); } }
+      for (let k = 0; k < rooms; k++) { const x = tx + sh + 3 + k * (rw + 3); office(x, y + 2, rw, f, k); }
       R(tx - 3, y, tw + 6, 2, f % 10 ? '#4a3350' : C.g);
     }
     // the Centre for the Arts at street level, and the tower roof
-    const wing = small ? 27 : 64; if (Y(0) - 100 < H) centre(tx, sh, tw, wing, Y(0), night, t);
+    const gy = Y(-POD), wing = sh + (small ? 30 : 67); if (gy - 100 < H) centre(tx, sh, tw, wing, gy, night, t);
     const ry = Y(71 * FH); if (ry > -60) { R(tx + 6, ry - 10, tw - 12, 10, C.k); const on = still.matches || (t / 700 | 0) % 6; ['K', '&', 'M'].forEach((c, i) => { g.fillStyle = on || i ? C.r : '#5a2350'; g.fillText(c, tx + tw / 2 + 12 - i * 12, ry - 24); }); R(tx + tw / 2 - 18, ry - 14, 36, 2, C.g); }
     // elevator
     if (riding || alt > 0) { const y = base - FH; R(tx + sh / 2, 0, 1, Math.max(0, y + 2), '#a38a6a'); R(tx + 1, y + 2, sh - 2, FH - 3, C.g); R(tx + 3, y + 5, sh - 6, FH - 9, C.c); R(tx + 3, y + 5, sh - 6, 2, '#fff6de'); spr(SP[who], tx + 8, base - 23); }
     // street
-    const gy = Y(0); if (gy < H) { const rail = tx - 3 - wing; for (let x = 0; x < rail; x += 9) R(x, gy - 9, 1, 9, C.k); R(0, gy - 10, rail, 1, C.k); R(0, gy - 6, rail, 1, C.k); R(0, gy, W, H - gy, '#2f2434'); R(0, gy, W, 3, C.b); R(0, gy + 3, W, 1, C.k); for (let x = 4; x < W; x += 22) R(x, gy + 15, 11, 2, C.c);
+    if (gy < H) { const rail = tx + sh - 1 - wing; for (let x = 0; x < rail; x += 9) R(x, gy - 9, 1, 9, C.k); R(0, gy - 10, rail, 1, C.k); R(0, gy - 6, rail, 1, C.k); R(0, gy, W, H - gy, '#2f2434'); R(0, gy, W, 3, C.b); R(0, gy + 3, W, 1, C.k); for (let x = 4; x < W; x += 22) R(x, gy + 15, 11, 2, C.c);
       const lx = tx - 34; R(lx, gy - 40, 2, 40, C.k); R(lx - 6, gy - 41, 10, 2, C.k); R(lx - 8, gy - 39, 5, 3, C.y);
       if (!riding && !alt) { const mx = tx - 20; R(mx - 1, gy - 1, 14, 1, C.k); spr(SP[who], mx, gy - 19); R(mx + 10, gy - 9, 7, 5, C.w); R(mx + 12, gy - 10, 3, 1, C.k); if (tx > 90) spr(SP.goose, tx - 58 + (still.matches ? 0 : (t / 900 | 0) % 2), gy - 14); }
       const cx = still.matches ? W * .3 : (t / 28) % (W + 260) - 40; spr(SP.car, Math.round(cx), gy + 5); }
@@ -88,14 +89,14 @@ car: ['..........kkkkkkkkk...........','.........kbbbbkbbbbk..........','.......
   function tiny(text, x, y, c, z = 1) { [...text].forEach((ch, i) => TINY[ch].forEach((row, dy) => [...row].forEach((d, dx) => { if (d === '#') R(x + (i * 4 + dx) * z, y + dy * z, z, z, c); }))); }
   // St. Clair College Centre for the Arts: curved glass wing, stone block with a glass peak, glass wing on a pillar
   function centre(tx, sh, tw, wing, gy, n, t) {
-    const glass = mix('#3f8a92', '#24465c', n), pale = mix('#a9d0c8', '#4a6a80', n), stone = mix('#dcc9a6', '#7a6a78', n), shade = mix('#b89c7c', '#55465e', n), sun = '#e9a04a', L = tx - 3 - wing;
+    const glass = mix('#3f8a92', '#24465c', n), pale = mix('#a9d0c8', '#4a6a80', n), stone = mix('#dcc9a6', '#7a6a78', n), shade = mix('#b89c7c', '#55465e', n), sun = '#e9a04a', L = tx + sh - 1 - wing;
     // left wing: panes get narrower and the roofline drops as the wall curves away
     for (let x = 0; x < wing; x++) { const u = 1 - x / wing, d = Math.round(u ** 3 * 7), top = gy - 56 + d, low = gy - 17 - Math.round(d / 3); R(L + x, top, 1, low - top, glass); R(L + x, top, 1, 2, stone); R(L + x, low, 1, 2, stone); R(L + x, low + 2, 1, gy - low - 2, '#241a2a'); for (const f of [.24, .5, .76]) R(L + x, top + (low - top) * f, 1, f === .5 ? 2 : 1, f === .5 ? pale : C.k); }
     for (let x = wing - 1, w = 7; x > 0; x -= Math.max(2, Math.round(w)), w *= .9) { const u = 1 - x / wing, d = Math.round(u ** 3 * 7); R(L + x, gy - 54 + d, 1, 37 - d - Math.round(d / 3), pale); }
     for (let i = 0; i < wing / 5; i++) { const x = 5 + hash(i, 51) * (wing - 10), y = gy - 48 + (hash(i, 52) * 4 | 0) * 8; R(L + x, y, 3, 4, hash(i, 53) > .4 ? sun : C.c); }
     for (let x = 3; x < wing; x += small ? 8 : 12) { R(L + x, gy - 15, 2, 15, shade); if (x + 9 < wing) R(L + x + 4, gy - 11, 5, 11, mix(sun, C.g, n)); }
     // stone block
-    const bx = tx + sh, bw = small ? tw - sh + 3 : 52, bt = gy - 76, slot = small ? 0 : 7;
+    const bx = tx + sh, bw = small ? tw - sh + 3 : 52, bt = gy - 64, slot = small ? 0 : 7;
     for (let i = 0; i < 6; i++) R(bx + bw - 15 + i, bt - 2 - i * 2, 14 - i * 2, 2, i % 2 ? pale : glass); R(bx + bw - 8, bt - 15, 1, 3, C.k);
     R(bx - 1, bt - 1, bw + 1, gy - bt + 1, C.k); R(bx, bt, bw - 1, gy - bt, stone); R(bx, bt, bw - 1, 2, mix('#f8e9c6', '#8f7f8c', n));
     for (let y = bt + 12; y < gy; y += 12) R(bx, y, bw - 1, 1, mix('#cbb591', '#6b5b6c', n));
