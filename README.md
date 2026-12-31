@@ -48,5 +48,5 @@ Browsers won't load the question files if you double-click `index.html`. In this
 | `check.html` | Finds mistakes in the questions |
 | `bank.js` | Loads questions and matches answers |
 | `game.js` | Rules, scoring and screens |
-| `scene.js` | The pixel-art tower, Detroit skyline, bridge and river |
+| `scene.js` | The pixel-art tower, Centre for the Arts, Detroit skyline, bridge and river |
 | `board.js` | The leaderboard, which only works in the claude.ai version |

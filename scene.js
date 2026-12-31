@@ -56,13 +56,13 @@ car: ['..........kkkkkkkkk...........','.........kbbbbkbbbbk..........','.......
         if (f) office(x, y + 2, rw, f, k); else { R(x, y + 2, rw, FH - 2, '#8c4a2a'); R(x + 4, y + 8, rw - 8, FH - 8, C.g); R(x + rw / 2 - 1, y + 8, 2, FH - 8, C.k); R(x + 7, y + 11, 11, FH - 14, C.c); R(x + rw - 18, y + 11, 11, FH - 14, C.c); } }
       R(tx - 3, y, tw + 6, 2, f % 10 ? '#4a3350' : C.g);
     }
-    // awning sign and roof
-    if (alt < 12) { const y = Y(FH) - 4, sign = rooms > 1 ? 'RIVERSIDE' : '201'; R(tx + sh - 1, y - 9, tw - sh + 7, 15, C.k); R(tx + sh, y - 8, tw - sh + 5, 13, C.r); g.fillStyle = C.c; g.fillText(sign, tx + sh + (tw - sh + 6) / 2, y - 5); }
+    // the Centre for the Arts at street level, and the tower roof
+    const wing = small ? 27 : 64; if (Y(0) - 100 < H) centre(tx, sh, tw, wing, Y(0), night, t);
     const ry = Y(71 * FH); if (ry > -60) { R(tx + 6, ry - 10, tw - 12, 10, C.k); const on = still.matches || (t / 700 | 0) % 6; ['K', '&', 'M'].forEach((c, i) => { g.fillStyle = on || i ? C.r : '#5a2350'; g.fillText(c, tx + tw / 2 + 12 - i * 12, ry - 24); }); R(tx + tw / 2 - 18, ry - 14, 36, 2, C.g); }
     // elevator
     if (riding || alt > 0) { const y = base - FH; R(tx + sh / 2, 0, 1, Math.max(0, y + 2), '#a38a6a'); R(tx + 1, y + 2, sh - 2, FH - 3, C.g); R(tx + 3, y + 5, sh - 6, FH - 9, C.c); R(tx + 3, y + 5, sh - 6, 2, '#fff6de'); spr(SP[who], tx + 8, base - 23); }
     // street
-    const gy = Y(0); if (gy < H) { for (let x = 0; x < tx - 3; x += 9) R(x, gy - 9, 1, 9, C.k); R(0, gy - 10, tx - 3, 1, C.k); R(0, gy - 6, tx - 3, 1, C.k); R(0, gy, W, H - gy, '#2f2434'); R(0, gy, W, 3, C.b); R(0, gy + 3, W, 1, C.k); for (let x = 4; x < W; x += 22) R(x, gy + 15, 11, 2, C.c);
+    const gy = Y(0); if (gy < H) { const rail = tx - 3 - wing; for (let x = 0; x < rail; x += 9) R(x, gy - 9, 1, 9, C.k); R(0, gy - 10, rail, 1, C.k); R(0, gy - 6, rail, 1, C.k); R(0, gy, W, H - gy, '#2f2434'); R(0, gy, W, 3, C.b); R(0, gy + 3, W, 1, C.k); for (let x = 4; x < W; x += 22) R(x, gy + 15, 11, 2, C.c);
       const lx = tx - 34; R(lx, gy - 40, 2, 40, C.k); R(lx - 6, gy - 41, 10, 2, C.k); R(lx - 8, gy - 39, 5, 3, C.y);
       if (!riding && !alt) { const mx = tx - 20; R(mx - 1, gy - 1, 14, 1, C.k); spr(SP[who], mx, gy - 19); R(mx + 10, gy - 9, 7, 5, C.w); R(mx + 12, gy - 10, 3, 1, C.k); if (tx > 90) spr(SP.goose, tx - 58 + (still.matches ? 0 : (t / 900 | 0) % 2), gy - 14); }
       const cx = still.matches ? W * .3 : (t / 28) % (W + 260) - 40; spr(SP.car, Math.round(cx), gy + 5); }
@@ -83,19 +83,39 @@ car: ['..........kkkkkkkkk...........','.........kbbbbkbbbbk..........','.......
     const tube = (o, w, h, sd) => { const c = rx + o * k; B(c, w, h, mid); B(c, w - 2, 2, lite, h - 4); R(c - w * k / 2, y - h * k, Math.max(1, 2 * k), h * k, lite); for (let b = 4; b < w - 1; b += 3) if (k > .8) R(c + (b - w / 2) * k, y - (h - 6) * k, 1, (h - 14) * k, mix(mid, '#17111c', .35)); lit(c, w, h, sd, 7); };
     tube(-15, 12, 78, 11); tube(15, 12, 78, 12); tube(0, 19, 116, 13); B(rx, 13, 4, mid, 116); B(rx, 1, 8, mid, 120); tube(-24, 13, 72, 14); tube(24, 13, 72, 15); B(rx, 66, 11, mid); R(rx - 32 * k, y - 6 * k, 64 * k, 1, C.g);
   }
-  // 3x5 letters, one row of dots per string, for the sign on each bridge tower
-  const TINY = {A:['.#.','#.#','###','#.#','#.#'],B:['##.','#.#','##.','#.#','##.'],D:['##.','#.#','#.#','#.#','##.'],E:['###','#..','##.','#..','###'],G:['.##','#..','#.#','#.#','.##'],I:['###','.#.','.#.','.#.','###'],M:['#.#','###','###','#.#','#.#'],O:['###','#.#','#.#','#.#','###'],R:['##.','#.#','##.','#.#','#.#'],S:['.##','#..','.#.','..#','##.']};
-  function bridgeSign(x, y, n) {
-    R(x, y, 43, 15, C.k); const c = mix(C.c, '#ff5a3c', n); // cream by day, red neon by night
-    ['AMBASSADOR', 'BRIDGE'].forEach((word, line) => { const x0 = x + 2 + (line ? 8 : 0); [...word].forEach((ch, i) => TINY[ch].forEach((row, dy) => [...row].forEach((d, dx) => { if (d === '#') R(x0 + i * 4 + dx, y + 2 + line * 6 + dy, 1, 1, c); }))); });
+  // 3x5 letters, one row of dots per string, for signs in the scene
+  const TINY = {'0':['###','#.#','#.#','#.#','###'],'1':['.#.','##.','.#.','.#.','###'],'2':['##.','..#','.#.','#..','###'],C:['.##','#..','#..','#..','.##'],L:['#..','#..','#..','#..','###'],T:['###','.#.','.#.','.#.','.#.'],V:['#.#','#.#','#.#','#.#','.#.'],' ':[],A:['.#.','#.#','###','#.#','#.#'],D:['##.','#.#','#.#','#.#','##.'],E:['###','#..','##.','#..','###'],I:['###','.#.','.#.','.#.','###'],R:['##.','#.#','##.','#.#','#.#'],S:['.##','#..','.#.','..#','##.']};
+  function tiny(text, x, y, c, z = 1) { [...text].forEach((ch, i) => TINY[ch].forEach((row, dy) => [...row].forEach((d, dx) => { if (d === '#') R(x + (i * 4 + dx) * z, y + dy * z, z, z, c); }))); }
+  // St. Clair College Centre for the Arts: curved glass wing, stone block with a glass peak, glass wing on a pillar
+  function centre(tx, sh, tw, wing, gy, n, t) {
+    const glass = mix('#3f8a92', '#24465c', n), pale = mix('#a9d0c8', '#4a6a80', n), stone = mix('#dcc9a6', '#7a6a78', n), shade = mix('#b89c7c', '#55465e', n), sun = '#e9a04a', L = tx - 3 - wing;
+    // left wing: panes get narrower and the roofline drops as the wall curves away
+    for (let x = 0; x < wing; x++) { const u = 1 - x / wing, d = Math.round(u ** 3 * 7), top = gy - 56 + d, low = gy - 17 - Math.round(d / 3); R(L + x, top, 1, low - top, glass); R(L + x, top, 1, 2, stone); R(L + x, low, 1, 2, stone); R(L + x, low + 2, 1, gy - low - 2, '#241a2a'); for (const f of [.24, .5, .76]) R(L + x, top + (low - top) * f, 1, f === .5 ? 2 : 1, f === .5 ? pale : C.k); }
+    for (let x = wing - 1, w = 7; x > 0; x -= Math.max(2, Math.round(w)), w *= .9) { const u = 1 - x / wing, d = Math.round(u ** 3 * 7); R(L + x, gy - 54 + d, 1, 37 - d - Math.round(d / 3), pale); }
+    for (let i = 0; i < wing / 5; i++) { const x = 5 + hash(i, 51) * (wing - 10), y = gy - 48 + (hash(i, 52) * 4 | 0) * 8; R(L + x, y, 3, 4, hash(i, 53) > .4 ? sun : C.c); }
+    for (let x = 3; x < wing; x += small ? 8 : 12) { R(L + x, gy - 15, 2, 15, shade); if (x + 9 < wing) R(L + x + 4, gy - 11, 5, 11, mix(sun, C.g, n)); }
+    // stone block
+    const bx = tx + sh, bw = small ? tw - sh + 3 : 52, bt = gy - 76, slot = small ? 0 : 7;
+    for (let i = 0; i < 6; i++) R(bx + bw - 15 + i, bt - 2 - i * 2, 14 - i * 2, 2, i % 2 ? pale : glass); R(bx + bw - 8, bt - 15, 1, 3, C.k);
+    R(bx - 1, bt - 1, bw + 1, gy - bt + 1, C.k); R(bx, bt, bw - 1, gy - bt, stone); R(bx, bt, bw - 1, 2, mix('#f8e9c6', '#8f7f8c', n));
+    for (let y = bt + 12; y < gy; y += 12) R(bx, y, bw - 1, 1, mix('#cbb591', '#6b5b6c', n));
+    if (slot) { R(bx + bw - slot - 2, bt + 3, slot, gy - bt - 12, '#1f3a48'); for (let y = bt + 8; y < gy - 14; y += 8) R(bx + bw - slot - 2, y, slot, 1, pale); }
+    const mid = bx + (bw - slot - 1) / 2; tiny('ST CLAIR', mid - 15, bt + 6, C.k); tiny('ARTS', mid - 15, bt + 14, '#2b6b3a', 2);
+    const doors = (x, w) => { R(x - 1, gy - 18, w + 2, 18, C.k); R(x, gy - 17, w, 17, C.g); R(x + 2, gy - 14, w / 2 - 3, 12, C.c); R(x + w / 2 + 1, gy - 14, w / 2 - 3, 12, C.c); R(x + w / 2 - 1, gy - 17, 2, 17, C.k); };
+    if (small) { doors(mid - 11, 22); R(mid - 9, gy - 28, 18, 8, C.r); tiny('201', mid - 5, gy - 27, C.c); return; }
+    // right wing, running off the edge of the screen
+    const rx = bx + bw, rw = W - rx; R(rx, gy - 58, rw, 58, '#241a2a'); R(rx, gy - 58, rw, 2, stone); R(rx, gy - 56, rw, 27, glass); for (const y of [49, 41, 34]) R(rx, gy - y, rw, 1, pale); for (let x = 7; x < rw; x += 8) R(rx + x, gy - 56, 1, 27, pale);
+    for (let i = 0; i < 6; i++) R(rx + 1 + (hash(i, 61) * rw / 8 | 0) * 8, gy - 48 + (i % 2) * 8, 5, 5, i % 3 ? sun : C.c);
+    R(rx, gy - 29, rw, 10, C.k); R(rx, gy - 28, rw, 8, C.r); tiny('201 RIVERSIDE', rx + 5, gy - 27, C.c); doors(rx + 21, 26); for (const x of [8, 56]) { R(rx + x, gy - 19, 5, 19, stone); R(rx + x + 4, gy - 19, 1, 19, shade); }
+    const px = W - 16; { const f = still.matches ? 0 : (t / 400 | 0) % 2; R(px - 1, gy - 87, 3, 29, C.k); R(px, gy - 86, 13, 9 + f, C.k); R(px, gy - 86, 1, 28, C.c); R(px + 1, gy - 85, 3, 7, C.r); R(px + 4, gy - 85 + f, 4, 7, C.W); R(px + 5, gy - 83 + f, 2, 3, C.r); R(px + 8, gy - 85, 3, 7, C.r); }
   }
   function bridge(y, k, n) { // Ambassador Bridge, drawn large because it's nearer than the skyline
-    const c = mix('#4d1420', '#120d18', n), a = W * .05, b = W * .36, top = Math.max(22, y - 172 * k), deck = y - 50 * k;
+    const c = mix('#4d1420', '#120d18', n), a = W * .05, b = W * .36, top = y - 172 * k, deck = y - 50 * k;
     const low = (b - a) / 2, sag = x => { const u = (x - a - low) / low; return deck - 7 * k - (deck - top - 7 * k) * u * u; };
     R(-2, deck, W * .47, 3, c); for (let x = -2; x < W * .46; x += 5) R(x, deck + 3, 1, 3, c); R(-2, deck + 6, W * .46, 1, c);
     for (let x = Math.round(a); x <= b; x += 1) { const v = sag(x); R(x, v, 1, 2, c); if ((x - Math.round(a)) % 6 === 0) { R(x, v, 1, deck - v, c); R(x, v - 1, 1, 1, C.g); } }
     for (let x = Math.round(b); x < W * .46; x++) { const v = top + (deck - top) * (x - b) / (W * .1); if (v < deck) R(x, v, 1, 2, c); } for (let x = 0; x < a; x++) R(x, top + (a - x) * 4 * k, 1, 4, c);
-    for (const p of [a, b]) { for (const s of [-6, 5]) R(p + s * k, top, 3 * k, y - top, c); R(p - 7 * k, top - 3, 16 * k, 4, c); for (let v = top + 14 * k; v < y - 8; v += 24 * k) { R(p - 6 * k, v, 14 * k, 2, c); if (v + 24 * k < deck) for (let q = 0; q < 11; q++) { R(p + (q - 5) * k, v + q * 2.1 * k, 1, 2, c); R(p + (6 - q) * k, v + q * 2.1 * k, 1, 2, c); } } R(p, top - 21, 2, 3, C.r); bridgeSign(Math.max(1, Math.round(p - 21)), Math.round(top) - 18, n); }
+    for (const p of [a, b]) { for (const s of [-6, 5]) R(p + s * k, top, 3 * k, y - top, c); R(p - 7 * k, top - 3, 16 * k, 4, c); for (let v = top + 14 * k; v < y - 8; v += 24 * k) { R(p - 6 * k, v, 14 * k, 2, c); if (v + 24 * k < deck) for (let q = 0; q < 11; q++) { R(p + (q - 5) * k, v + q * 2.1 * k, 1, 2, c); R(p + (6 - q) * k, v + q * 2.1 * k, 1, 2, c); } } R(p, top - 6, 2, 3, C.r); }
   }
   function river(y, k, rx, sr, n, t) {
     if (y >= H) return; const m = still.matches ? 0 : t; R(0, y, W, H - y, mix('#1d5a60', '#132a3e', n)); R(0, y, W, 1, mix('#e07a3a', '#6a4a78', n));
