@@ -36,6 +36,18 @@ Adding, removing or rewording questions reshuffles the daily game, so edit outsi
 
 Characters are SVG files in the `characters` folder. The full design spec, an Illustrator template and upload steps are in [`characters/README.md`](characters/README.md). To test a drawing before adding it, open `characters.html` on the live site.
 
+## Change the sky
+
+The scene follows the player's clock: blue sky by day, red in the early evening, and stars and a moon at night. The hours are at the top of `scene.js`, in 24-hour time:
+
+```
+const SKY_HOURS = { day: 7, evening: 17, night: 20 };
+```
+
+To see one at any time, add `?sky=day`, `?sky=evening` or `?sky=night` to the game's address.
+
+When you change a `.js` file, raise the `?v=` number on the script lines at the bottom of `index.html`, so returning players get the new version right away.
+
 ## Put it online
 
 In the repository, go to **Settings > Pages**. Under **Build and deployment**, choose **Deploy from a branch**, then `main` and `/ (root)`, and save. Keep the empty `.nojekyll` file: without it GitHub may convert the question files and the game can't read them.
