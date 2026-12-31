@@ -48,6 +48,12 @@ To see one at any time, add `?sky=day`, `?sky=evening` or `?sky=night` to the ga
 
 When you change a `.js` file, raise the `?v=` number on the script lines at the bottom of `index.html`, so returning players get the new version right away.
 
+## Change the music
+
+There is one track for each sky: `day.mp3`, `evening.mp3` and `night.mp3` in the `music` folder. Music stays off until a player turns it on.
+
+To use your own, put an MP3 in that folder and change its file name at the top of `music.js`. Delete that line's `loop` part so the whole file repeats. Only use music you have the right to share. The three tracks included were written for this game.
+
 ## Put it online
 
 In the repository, go to **Settings > Pages**. Under **Build and deployment**, choose **Deploy from a branch**, then `main` and `/ (root)`, and save. Keep the empty `.nojekyll` file: without it GitHub may convert the question files and the game can't read them.
@@ -68,4 +74,5 @@ Browsers won't load the question files if you double-click `index.html`. In this
 | `bank.js` | Loads questions and matches answers |
 | `game.js` | Rules, scoring and screens |
 | `scene.js` | The pixel-art tower, Centre for the Arts, Detroit skyline, bridge and river |
+| `music.js`, `music/` | The three background tracks and when they play |
 | `board.js` | The leaderboard, which only works in the claude.ai version |
