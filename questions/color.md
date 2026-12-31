@@ -1,4 +1,4 @@
-# Color
+# Colour
 
 ## Name a shade of blue
 - 10: Navy = Navy blue, Sky blue = Sky, Royal blue = Royal, Light blue, Dark blue, Baby blue
@@ -32,7 +32,7 @@
 - 85: International orange, Naples yellow, Chrome yellow, Gamboge, Citrine, Bistre, Bole, Isabelline, Vandyke brown, Titian, Sinopia, Indian yellow, Sulphur yellow = Sulfur, Jonquil, School bus yellow, Drab, Aureolin, Hansa yellow, Orpiment, Tenne, Chartreuse, Citron, Cordovan, Primrose, Taxi yellow, Kodak yellow, Aerospace orange, Post-it yellow, Illuminating, Sandalwood, Cafe au lait, Harvest gold
 - 100: Realgar, Mummy brown, Caput mortuum, Fulvous, Fallow, Or, Lead-tin yellow, Xanthic, Weld, Wenge, Opaque couche = Pantone 448 C, Coquelicot
 
-## Name a type of color scheme
+## Name a type of colour scheme
 - 10: Complementary, Monochromatic = Monochrome
 - 15: Warm = Warm colors, Cool = Cool colors, Pastel, Primary = Primary colors
 - 30: Analogous, Triadic = Triad, Black and white, Neutral = Neutrals, Secondary = Secondary colors, Neon, Rainbow
@@ -40,7 +40,7 @@
 - 85: Tetradic = Tetrad = Rectangular, Square, Achromatic, Double complementary = Double complement, Duotone, Compound, Shades, Polychromatic = Polychrome, Custom, Accented neutral
 - 100: Diadic = Dyadic, Accented analogous = Analogous complementary, Hexadic, Near complementary, Discordant = Clash
 
-## Name a color model, space, or matching system
+## Name a colour model, space, or matching system
 - 10: RGB, CMYK = CMY
 - 15: Pantone = PMS = Pantone Matching System, Hex = Hexadecimal = Hex code
 - 30: HSL, HSB = HSV, RGBA, sRGB, Adobe RGB, Grayscale = Greyscale

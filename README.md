@@ -1,6 +1,6 @@
 # Madison & Kern
 
-An 8-bit, 1960s ad agency trivia game about graphic design. Type an answer to each of seven prompts; the rarer it is, the higher your elevator goes.
+An 8-bit, 1960s ad agency trivia game about graphic design, set on Riverside Drive in downtown Windsor, Ontario, home of the St. Clair College Centre for the Arts. Type an answer to each of seven prompts; the rarer it is, the higher your elevator goes.
 
 ## Edit the questions
 
@@ -48,5 +48,5 @@ Browsers won't load the question files if you double-click `index.html`. In this
 | `check.html` | Finds mistakes in the questions |
 | `bank.js` | Loads questions and matches answers |
 | `game.js` | Rules, scoring and screens |
-| `scene.js` | The pixel-art tower |
+| `scene.js` | The pixel-art tower, Detroit skyline, bridge and river |
 | `board.js` | The leaderboard, which only works in the claude.ai version |

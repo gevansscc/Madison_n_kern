@@ -1,4 +1,4 @@
-// Pixel-art tower. Scene.alt is the floor the elevator is at (0-70); Scene.to(floor) rides there.
+// Pixel-art tower on the Windsor, Ontario riverfront, looking across to Detroit. Scene.alt is the floor the elevator is at (0-70); Scene.to(floor) rides there.
 const Scene = (() => {
   const cv = document.getElementById('scene'), g = cv.getContext('2d');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -6,9 +6,10 @@ const Scene = (() => {
   const SP = {
     man: ['..nnnnnn..','..nnnnnn..','..kkkkkk..','nnnnnnnnnn','..ssssss..','..sksskd..','..sssssd..','...sssd...','.nnWWWWnn.','nnnnWrnnnn','nnnnWrnnnn','nnnnnrnnnn','nnnnnnnnnn','snnnnnnnns','.nnnnnnnn.','.nnnkknnn.','.nnn..nnn.','.nnn..nnn.','.kkk..kkk.'],
     woman: ['...qqqq...','..qqqqqq..','..qqqqqq..','.qqsssqq..','.qsksskq..','..sssssd..','..ssrrsd..','...sssd...','..tWWWWt..','.tttWWttt.','.tttttttt.','.sttttttts','.s.tttt..s','.sttttttts','..tttttt..','..tttttt..','...s..s...','...s..s...','...kk.kk..'],
-    cab: ['.........kkkkkkkkkkk........','........kybbbkbbbbyk........','.......kybbbbkbbbbbyk.......','.kkkkkkkyyyyykyyyyyykkkkkkk.','kyyyyyyyyyyyykyyyyyyyyyyyyyk','kWyyyyyykWkWkWkWkWyyyyyyyyrk','kyyyyyyyWkWkWkWkWkyyyyyyyyyk','kkkkeekkkkkkkkkkkkkkkeekkkkk','...keek.............keek....','....kk...............kk.....']
+car: ['..........kkkkkkkkk...........','.........kbbbbkbbbbk..........','........kbbbbbkbbbbbk.........','k..kkkkktttttttttttttkkkkkkkk.','ktkttttttttttttttttttttttttttk','kttttttttttttkttttttttttttttWk','krcccccccccccccccccccccccccccy','kttttttttttttktttttttttttttttk','kkkkeeekkkkkkkkkkkkkkkeeekkkkk','...keWek.............keWek....','....kkk...............kkk.....'],
+    goose: ['.........kkk...','........kkkkk..','........kWWkooo','........kWWk...','........kkk....','........kkk....','........kkk....','..ddddddkkk....','kddwddwddccc...','kkdddwddddcc...','.kddddddddcc...','..WWddddccc....','.....o..o......','.....o..o......','....oo.oo......']
   };
-  let W, H, S, small, alt = 0, from = 0, goal = 0, t0 = 0, dur = 0, who = 'man', riding = false, puff = 0, last = 0, landed = null;
+  let W, H, S, small, alt = 0, from = 0, goal = 0, t0 = 0, dur = 0, who = 'man', riding = false, puff = 0, last = 0, landed = null, drawT = 0;
   const hash = (a, b = 0) => { let x = Math.imul(a + 71, 374761393) ^ Math.imul(b + 13, 668265263); x = Math.imul(x ^ x >>> 13, 1274126177); return ((x ^ x >>> 16) >>> 0) / 4294967296; };
   const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
   const spr = (a, x, y) => a.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] !== '.') R(x + i, y + j, 1, 1, C[r[i]]); });
@@ -34,24 +35,17 @@ const Scene = (() => {
     if (m === 5) { spr(SP.man, x + 4, f - 19); spr(SP.woman, x + 24, f - 19); R(x + 15, y + 4, 8, 3, C.c); }
   }
   function draw(t) {
+    drawT = t;
     const cam = alt * FH, base = Math.round(H * (small ? .9 : .87) - (small ? H * .22 : H * .3) * Math.min(1, alt / 5));
     const Y = wy => Math.round(base - wy + cam);
     for (let i = 0; i < 7; i++) R(0, i * H / 7, W, H / 7 + 1, sky(alt / 70 * 4.2 + (6 - i) * .1));
     if (alt > 22) for (let i = 0; i < 60; i++) if (hash(i, 5) < (alt - 22) / 40) R(hash(i, 1) * W, hash(i, 2) * H * .8, 1, 1, hash(i, (t / 600 | 0) % 9) > .15 ? C.c : C.g);
-    // sun, then moon
-    const sr = small ? 17 : 33, sx = small ? W * .3 : W * .53, sy = H * (small ? .24 : .17) + cam * .09;
-    disc(sx, sy, sr, C.g); if (alt > 38) disc(W * .5, H * .2 + (70 - alt) * -3, 13, C.c);
-    // skyline
-    for (const [p, col, lit, hi, sd] of [[.1, mix('#8f2320', '#2c1836', Math.min(1, alt / 40)), 0, 1.15, 3], [.22, '#2a1424', 1, .8, 8]]) {
-      let x = -4, i = 0; while (x < W) {
-        const w = 13 + (hash(i, sd) * 20 | 0), h = (.25 + hash(i, sd + 1) * .55) * H * hi, top = Math.round(base - h + cam * p);
-        R(x, top, w, H - top + 400, col); if (hash(i, sd + 2) > .6) R(x + w / 2, top - 9, 1, 9, col); if (hash(i, sd + 2) < .3) R(x + 3, top - 5, w - 6, 5, col);
-        if (lit) for (let a = top + 4; a < Math.min(H, top + 150); a += 6) for (let b = x + 3; b < x + w - 3; b += 5) if (hash(a - top, b * 3) > .72) R(b, a, 2, 3, C.g);
-        x += w + (hash(i, sd + 3) * 4 | 0); i++;
-      }
-    }
+    const rw = small ? 40 : 42, rooms = small ? 1 : Math.max(1, Math.min(2, ((W * .4 - 30) / (rw + 3)) | 0)), tw = 30 + rooms * (rw + 3) + 3, tx = Math.round(small ? W - tw - 3 : W - tw - W * .04), sh = 26;
+    const k = small ? .5 : Math.min(1.1, H / 260), shore = Math.round(base - (small ? 15 : 34) + cam * (small ? .02 : .055)), rx = small ? tx * .66 : (W * .49 + tx) / 2, night = Math.min(1, alt / 40);
+    const sr = small ? 13 : 30, sunY = shore - (small ? 34 : 128) * k * (small ? 2 : 1) + alt * (small ? 1.6 : 4); // the sun sets as you ride up
+    disc(small ? rx - 12 : rx - 26, sunY, sr, C.g); if (alt > 38) disc(W * (small ? .12 : .56), H * .13 + (70 - alt) * -3, small ? 6 : 12, C.c);
+    geese(t); detroit(shore, k, rx, night); if (!small) bridge(shore, k, night); river(shore, k, rx, sr, night, t);
     // tower
-    const rw = small ? 40 : 42, rooms = small ? 1 : Math.max(1, Math.min(3, ((W * .4 - 30) / (rw + 3)) | 0)), tw = 30 + rooms * (rw + 3) + 3, tx = Math.round(small ? W - tw - 3 : W - tw - W * .04), sh = 26;
     const f0 = Math.max(0, Math.floor((cam + base - H) / FH) - 1), f1 = Math.min(70, Math.ceil((cam + base) / FH) + 1);
     R(tx - 3, Y(71 * FH), tw + 6, 71 * FH, C.k);
     g.font = '8px "Press Start 2P"'; g.textBaseline = 'top'; g.textAlign = 'center';
@@ -63,16 +57,51 @@ const Scene = (() => {
       R(tx - 3, y, tw + 6, 2, f % 10 ? '#4a3350' : C.g);
     }
     // awning sign and roof
-    if (alt < 12) { const y = Y(FH) - 4; R(tx + sh - 1, y - 9, tw - sh + 7, 15, C.k); R(tx + sh, y - 8, tw - sh + 5, 13, C.r); g.fillStyle = C.c; g.fillText(rooms > 1 ? 'M & KERN' : 'M&K', tx + sh + (tw - sh + 6) / 2, y - 5); }
+    if (alt < 12) { const y = Y(FH) - 4, sign = rooms > 1 ? 'RIVERSIDE' : '201'; R(tx + sh - 1, y - 9, tw - sh + 7, 15, C.k); R(tx + sh, y - 8, tw - sh + 5, 13, C.r); g.fillStyle = C.c; g.fillText(sign, tx + sh + (tw - sh + 6) / 2, y - 5); }
     const ry = Y(71 * FH); if (ry > -60) { R(tx + 6, ry - 10, tw - 12, 10, C.k); const on = still.matches || (t / 700 | 0) % 6; ['K', '&', 'M'].forEach((c, i) => { g.fillStyle = on || i ? C.r : '#5a2350'; g.fillText(c, tx + tw / 2 + 12 - i * 12, ry - 24); }); R(tx + tw / 2 - 18, ry - 14, 36, 2, C.g); }
     // elevator
     if (riding || alt > 0) { const y = base - FH; R(tx + sh / 2, 0, 1, Math.max(0, y + 2), '#a38a6a'); R(tx + 1, y + 2, sh - 2, FH - 3, C.g); R(tx + 3, y + 5, sh - 6, FH - 9, C.c); R(tx + 3, y + 5, sh - 6, 2, '#fff6de'); spr(SP[who], tx + 8, base - 23); }
     // street
-    const gy = Y(0); if (gy < H) { R(0, gy, W, H - gy, '#2f2434'); R(0, gy, W, 3, C.b); R(0, gy + 3, W, 1, C.k); for (let x = 4; x < W; x += 22) R(x, gy + 15, 11, 2, C.c);
+    const gy = Y(0); if (gy < H) { for (let x = 0; x < tx - 3; x += 9) R(x, gy - 9, 1, 9, C.k); R(0, gy - 10, tx - 3, 1, C.k); R(0, gy - 6, tx - 3, 1, C.k); R(0, gy, W, H - gy, '#2f2434'); R(0, gy, W, 3, C.b); R(0, gy + 3, W, 1, C.k); for (let x = 4; x < W; x += 22) R(x, gy + 15, 11, 2, C.c);
       const lx = tx - 34; R(lx, gy - 40, 2, 40, C.k); R(lx - 6, gy - 41, 10, 2, C.k); R(lx - 8, gy - 39, 5, 3, C.y);
-      if (!riding && !alt) { const mx = tx - 20; R(mx - 1, gy - 1, 14, 1, C.k); spr(SP[who], mx, gy - 19); R(mx + 10, gy - 9, 7, 5, C.w); R(mx + 12, gy - 10, 3, 1, C.k); }
-      const cx = still.matches ? W * .3 : (t / 28) % (W + 260) - 40; spr(SP.cab, Math.round(cx), gy + 5); }
+      if (!riding && !alt) { const mx = tx - 20; R(mx - 1, gy - 1, 14, 1, C.k); spr(SP[who], mx, gy - 19); R(mx + 10, gy - 9, 7, 5, C.w); R(mx + 12, gy - 10, 3, 1, C.k); if (tx > 90) spr(SP.goose, tx - 58 + (still.matches ? 0 : (t / 900 | 0) % 2), gy - 14); }
+      const cx = still.matches ? W * .3 : (t / 28) % (W + 260) - 40; spr(SP.car, Math.round(cx), gy + 5); }
   }
+  // ---- the view from Riverside Drive: Detroit, the Ambassador Bridge, the river
+  function detroit(y, k, rx, n) {
+    const far = mix('#96271f', '#2b1a3a', n), mid = mix('#6f1a22', '#22152f', n), lite = mix('#a8362a', '#4a3158', n);
+    const B = (x, w, h, c, up = 0) => R(x - w * k / 2, y - (h + up) * k, w * k, h * k + 1, c); // centred block
+    const lit = (x, w, h, sd, gap = 6) => { for (let a = 5; a < h - 4; a += gap) for (let b = 2; b < w - 2; b += 4) if (hash(a * 7 + sd, b) > .74 - n * .12) R(x + (b - w / 2) * k, y - (h - a) * k, 1, k > .8 ? 2 : 1, C.g); };
+    let x = -6, i = 0; while (x < W + 10) { const w = 10 + hash(i, 3) * 18, h = 16 + hash(i, 4) * 34; R(x, y - h * k, w * k + 1, h * k + 1, far); x += w * k + hash(i, 6) * 3; i++; }
+    const at = d => rx - d * k; let p;
+    p = at(52); B(p, 24, 84, mid); B(p, 18, 92, mid); for (const s of [-6, 6]) { B(p + s * k, 9, 5, mid, 92); B(p + s * k, 5, 5, mid, 97); B(p + s * k, 1, 9, mid, 102); } lit(p, 22, 84, 1); // One Detroit Center
+    p = at(80); B(p, 26, 62, mid); B(p, 20, 76, mid); B(p, 13, 88, mid); B(p, 6, 94, mid); B(p, 1, 9, mid, 94); disc(p, y - 105 * k, small ? 1 : 3, hash(1, (still.matches ? 0 : drawT / 900 | 0) % 2) > .5 ? C.r : C.o); lit(p, 18, 76, 2); // Penobscot Building
+    p = at(108); B(p, 24, 58, mid); B(p - 5 * k, 13, 78, mid); B(p - 5 * k, 8, 82, mid); lit(p, 20, 58, 3); // Guardian Building
+    p = at(132); B(p, 13, 100, mid); lit(p, 11, 100, 4); p = at(156); B(p, 16, 66, mid); B(p, 12, 74, '#1d6a68'); lit(p, 14, 64, 5); // Hudson's site tower, Book Tower
+    p = at(-34); B(p, 20, 44, mid); lit(p, 18, 44, 6);
+    // Renaissance Center: four round towers around a taller one
+    const tube = (o, w, h, sd) => { const c = rx + o * k; B(c, w, h, mid); B(c, w - 2, 2, lite, h - 4); R(c - w * k / 2, y - h * k, Math.max(1, 2 * k), h * k, lite); for (let b = 4; b < w - 1; b += 3) if (k > .8) R(c + (b - w / 2) * k, y - (h - 6) * k, 1, (h - 14) * k, mix(mid, '#17111c', .35)); lit(c, w, h, sd, 7); };
+    tube(-15, 12, 78, 11); tube(15, 12, 78, 12); tube(0, 19, 116, 13); B(rx, 13, 4, mid, 116); B(rx, 1, 8, mid, 120); tube(-24, 13, 72, 14); tube(24, 13, 72, 15); B(rx, 66, 11, mid); R(rx - 32 * k, y - 6 * k, 64 * k, 1, C.g);
+  }
+  function bridge(y, k, n) { // Ambassador Bridge, drawn large because it's nearer than the skyline
+    const c = mix('#4d1420', '#120d18', n), a = W * .05, b = W * .36, top = y - 172 * k, deck = y - 50 * k;
+    const low = (b - a) / 2, sag = x => { const u = (x - a - low) / low; return deck - 7 * k - (deck - top - 7 * k) * u * u; };
+    R(-2, deck, W * .47, 3, c); for (let x = -2; x < W * .46; x += 5) R(x, deck + 3, 1, 3, c); R(-2, deck + 6, W * .46, 1, c);
+    for (let x = Math.round(a); x <= b; x += 1) { const v = sag(x); R(x, v, 1, 2, c); if ((x - Math.round(a)) % 6 === 0) { R(x, v, 1, deck - v, c); R(x, v - 1, 1, 1, C.g); } }
+    for (let x = Math.round(b); x < W * .46; x++) { const v = top + (deck - top) * (x - b) / (W * .1); if (v < deck) R(x, v, 1, 2, c); } for (let x = 0; x < a; x++) R(x, top + (a - x) * 4 * k, 1, 4, c);
+    for (const p of [a, b]) { for (const s of [-6, 5]) R(p + s * k, top, 3 * k, y - top, c); R(p - 7 * k, top - 3, 16 * k, 4, c); for (let v = top + 14 * k; v < y - 8; v += 24 * k) { R(p - 6 * k, v, 14 * k, 2, c); if (v + 24 * k < deck) for (let q = 0; q < 11; q++) { R(p + (q - 5) * k, v + q * 2.1 * k, 1, 2, c); R(p + (6 - q) * k, v + q * 2.1 * k, 1, 2, c); } } R(p, top - 6, 2, 3, C.r); }
+  }
+  function river(y, k, rx, sr, n, t) {
+    if (y >= H) return; const m = still.matches ? 0 : t; R(0, y, W, H - y, mix('#1d5a60', '#132a3e', n)); R(0, y, W, 1, mix('#e07a3a', '#6a4a78', n));
+    for (let i = 0; i < 70; i++) { const d = hash(i, 31) ** 1.4 * Math.max(26, H - y), yy = y + 2 + d, w = 4 + d * .22; R((hash(i, 32) * (W + 40) + m / 400 * (1 + d / 40)) % (W + 40) - 20, yy, w, 1, hash(i, 33) > .5 ? mix('#2f7a78', '#24465c', n) : mix('#154449', '#0e1f30', n)); }
+    for (let i = 0; i < 12; i++) { const w = sr * (1.5 - i * .09) * (.6 + hash(i, (m / 500 | 0) % 7) * .5); R((alt > 38 ? W * (small ? .12 : .56) : small ? rx - 12 : rx - 26) - w / 2, y + 2 + i * 2, w, 1, alt > 38 ? '#8f8a86' : mix(C.g, '#a8552e', n)); }
+    // lake freighter: wheelhouse at the bow, engine house at the stern
+    const L = small ? 46 : 104, u = small ? .6 : 1, fx = Math.round(still.matches ? W * .4 : (t / 70 + W * .45) % (W + L * 2) - L), fy = y + (small ? 6 : 15) + Math.max(0, alt - 5) * (small ? 0 : .35);
+    R(fx, fy, L, 7 * u, '#7a2318'); R(fx + L, fy - 2 * u, 3, 6 * u, '#7a2318'); R(fx + 2, fy + 7 * u, L, 1, C.k); R(fx, fy, L, 1, C.c); for (let i = 16 * u; i < L - 20 * u; i += 6 * u) R(fx + i, fy - 1, 4 * u, 1, C.b);
+    R(fx + L - 14 * u, fy - 5 * u, 12 * u, 5 * u, C.c); R(fx + L - 12 * u, fy - 9 * u, 8 * u, 4 * u, C.c); R(fx + L - 11 * u, fy - 8 * u, 7 * u, 1, C.k); R(fx + 2, fy - 6 * u, 12 * u, 6 * u, C.c); R(fx + 6 * u, fy - 12 * u, 5 * u, 6 * u, C.k); R(fx + 6 * u, fy - 10 * u, 5 * u, 2 * u, C.r);
+    if (!still.matches) for (let i = 0; i < 4; i++) R(fx + 6 * u - i * 5 * u - (t / 200 | 0) % 5, fy - (14 + i * 2) * u, (3 + i) * u, 2 * u, mix('#b98a7a', '#5a4a68', n));
+  }
+  function geese(t) { if (still.matches) return; const x = (t / 45) % (W * 2.2) - 40, y = H * .1 + alt * .2, f = (t / 220 | 0) % 2; for (let i = -3; i <= 3; i++) { const a = x - Math.abs(i) * 7, b = y + i * 4; R(a, b, 3, 1, C.k); R(a - 1, b - (f ? 1 : -1), 1, 1, C.k); R(a + 3, b, 1, 1, C.k); } }
   function disc(x, y, r, c) { for (let j = -r; j < r; j += 2) { const w = Math.round(Math.sqrt(r * r - j * j)); R(x - w, y + j, w * 2, 2, c); } }
   function loop(t) {
     requestAnimationFrame(loop); if (t - last < 33) return; last = t;

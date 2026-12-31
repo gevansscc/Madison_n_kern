@@ -45,7 +45,7 @@
     G = null; screen('', true); Scene.board(false); Scene.set(0);
     const done = st.hist[today()], mid = st.live && st.live.day === today(), s = streak();
     view.innerHTML = `<h1>Madison<br>&amp; Kern</h1>
-      <p class="lead">The graphic design quiz where the obvious answer keeps you in the mailroom. Go obscure and ride to the 70th floor.</p>
+      <p class="lead">The graphic design quiz where the obvious answer keeps you in the mailroom. Go obscure and ride 70 floors above Riverside Drive.</p>
       <button class="go" id="b-day"><b>${done ? "See today's result" : mid ? "Finish today's pitch" : "Play today's pitch"}</b><small>${done ? score(done) + ' of 700 points' : 'No. ' + issue() + ', seven prompts, one try'}</small></button>
       <div class="modes">
         <button id="b-over"><b>Overtime</b><small>Endless practice rounds</small></button>
@@ -61,7 +61,7 @@
   function rules() {
     screen(`<div class="card"><h2>House rules</h2><p style="margin:14px 0">Seven prompts, ${SECS} seconds each. Type any answer that fits. A wrong guess costs nothing but time, so keep trying until the cigarette burns down. Small typos are forgiven. The rarer your answer, the more points, and every 10 points is one floor.</p>
       <ul class="ladder">${TIERS.map((t, i) => `<li><span class="t${i}">${PTS[i]} pts</span><span class="t${i}">${t}</span></li>`).join('')}</ul>
-      <p style="margin:14px 0 18px">Rarity is set by the house: answers were sorted by hand, not by counting what other players said.</p><button id="b-home">Back to the lobby</button></div>`);
+      <p style="margin:14px 0 18px">Rarity is set by the house: answers were sorted by hand, not by counting what other players said. The agency is made up. The view is Windsor, Ontario, looking across the river to Detroit from Riverside Drive West.</p><button id="b-home">Back to the lobby</button></div>`);
     on('b-home', home);
   }
   function accounts() {
@@ -71,7 +71,7 @@
 
   // ---- the seven-prompt game
   function start(mode, pack) {
-    if (mode === 'daily') { const L = st.live; G = L && L.day === today() ? { mode, day: L.day, set: byText(L.qs, daily(issue())), log: L.log, end: L.end } : { mode, day: today(), set: daily(issue()), log: [] }; }
+    if (mode === 'daily') { const L = st.live; G = L && L.day === today() ? { mode, day: L.day, set: byText((L.qs || []).map((q, i, all) => i < L.log.length || BANK.some(p => p.q === q) ? q : (BANK.filter(p => !all.includes(p.q))[i] || BANK[i]).q), daily(issue())), log: L.log, end: L.end } : { mode, day: today(), set: daily(issue()), log: [] }; }
     else G = { mode, pack, log: [], set: mode === 'over' ? draw7() : shuffle(BANK.filter(p => p.p === pack), rnd()).slice(0, ROUNDS) };
     Scene.board(true); Scene.set(score(G.log) / 10); sfx.ding(); ask();
   }
