@@ -32,6 +32,10 @@ You don't need to list capital letters, accents, hyphens, plurals or small typos
 
 Adding, removing or rewording questions reshuffles the daily game, so edit outside class time if students are comparing scores that day.
 
+## Add characters
+
+Characters are SVG files in the `characters` folder. The full design spec, an Illustrator template and upload steps are in [`characters/README.md`](characters/README.md). To test a drawing before adding it, open `characters.html` on the live site.
+
 ## Put it online
 
 In the repository, go to **Settings > Pages**. Under **Build and deployment**, choose **Deploy from a branch**, then `main` and `/ (root)`, and save. Keep the empty `.nojekyll` file: without it GitHub may convert the question files and the game can't read them.
@@ -46,6 +50,9 @@ Browsers won't load the question files if you double-click `index.html`. In this
 | --- | --- |
 | `questions/` | The questions and answers |
 | `check.html` | Finds mistakes in the questions |
+| `characters/` | The characters, their design spec and a template |
+| `characters.html` | Tests a character drawing and shows who is in the game |
+| `cast.js` | Reads the character files |
 | `bank.js` | Loads questions and matches answers |
 | `game.js` | Rules, scoring and screens |
 | `scene.js` | The pixel-art tower, Centre for the Arts, Detroit skyline, bridge and river |

@@ -4,15 +4,16 @@ const Scene = (() => {
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const FH = 30, C = {k:'#17111c',c:'#f8e9c6',r:'#c8321f',g:'#e9aa35',t:'#1d6a68',w:'#6d3b22',s:'#eab48a',d:'#c98a62',W:'#ffffff',n:'#33405e',b:'#a9b8a8',o:'#dd6a2b',h:'#3a2030',y:'#f3c64f',e:'#7a7f86',q:'#54201a'};
   const SP = {
-    man: ['..nnnnnn..','..nnnnnn..','..kkkkkk..','nnnnnnnnnn','..ssssss..','..sksskd..','..sssssd..','...sssd...','.nnWWWWnn.','nnnnWrnnnn','nnnnWrnnnn','nnnnnrnnnn','nnnnnnnnnn','snnnnnnnns','.nnnnnnnn.','.nnnkknnn.','.nnn..nnn.','.nnn..nnn.','.kkk..kkk.'],
-    woman: ['...qqqq...','..qqqqqq..','..qqqqqq..','.qqsssqq..','.qsksskq..','..sssssd..','..ssrrsd..','...sssd...','..tWWWWt..','.tttWWttt.','.tttttttt.','.sttttttts','.s.tttt..s','.sttttttts','..tttttt..','..tttttt..','...s..s...','...s..s...','...kk.kk..'],
-car: ['..........kkkkkkkkk...........','.........kbbbbkbbbbk..........','........kbbbbbkbbbbbk.........','k..kkkkktttttttttttttkkkkkkkk.','ktkttttttttttttttttttttttttttk','kttttttttttttkttttttttttttttWk','krcccccccccccccccccccccccccccy','kttttttttttttktttttttttttttttk','kkkkeeekkkkkkkkkkkkkkkeeekkkkk','...keWek.............keWek....','....kkk...............kkk.....'],
+    car: ['..........kkkkkkkkk...........','.........kbbbbkbbbbk..........','........kbbbbbkbbbbbk.........','k..kkkkktttttttttttttkkkkkkkk.','ktkttttttttttttttttttttttttttk','kttttttttttttkttttttttttttttWk','krcccccccccccccccccccccccccccy','kttttttttttttktttttttttttttttk','kkkkeeekkkkkkkkkkkkkkkeeekkkkk','...keWek.............keWek....','....kkk...............kkk.....'],
     goose: ['.........kkk...','........kkkkk..','........kWWkooo','........kWWk...','........kkk....','........kkk....','........kkk....','..ddddddkkk....','kddwddwddccc...','kkdddwddddcc...','.kddddddddcc...','..WWddddccc....','.....o..o......','.....o..o......','....oo.oo......']
   };
-  let W, H, S, small, alt = 0, from = 0, goal = 0, t0 = 0, dur = 0, who = 'man', riding = false, puff = 0, last = 0, landed = null, drawT = 0;
+  let W, H, S, small, alt = 0, from = 0, goal = 0, t0 = 0, dur = 0, who = '', people = [], riding = false, puff = 0, last = 0, landed = null, drawT = 0;
   const hash = (a, b = 0) => { let x = Math.imul(a + 71, 374761393) ^ Math.imul(b + 13, 668265263); x = Math.imul(x ^ x >>> 13, 1274126177); return ((x ^ x >>> 16) >>> 0) / 4294967296; };
   const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
   const spr = (a, x, y) => a.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] !== '.') R(x + i, y + j, 1, 1, C[r[i]]); });
+  // characters are 16x22 canvases made by cast.js; y is the floor they stand on
+  const person = (c, x, y) => { if (c) g.drawImage(c.art, Math.round(x), Math.round(y) - 22); };
+  const anyone = v => people[v * people.length | 0], me = () => people.find(c => c.id === who) || people[0];
   const mix = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
   const SKY = ['#c8321f', '#b02a26', '#7c2136', '#46193b', '#21142f', '#17111c'];
   const sky = v => { v = Math.max(0, Math.min(4.99, v)); const i = v | 0; return mix(SKY[i], SKY[i + 1], v - i); };
@@ -27,12 +28,12 @@ car: ['..........kkkkkkkkk...........','.........kbbbbkbbbbk..........','.......
     R(x, y, w, FH - 4, wall); if (v < .16) { R(x + w / 2 - 6, y + 5, 12, 10, '#3b2a40'); return; }
     R(x, y, w, 2, 'rgba(23,17,28,.35)');
     const m = hash(n, k + 21) * 6 | 0;
-    if (m === 0) { spr(hash(n, k + 4) < .5 ? SP.man : SP.woman, x + 6, f - 19); R(x + 19, f - 9, 17, 2, C.k); R(x + 21, f - 7, 2, 7, C.k); R(x + 32, f - 7, 2, 7, C.k); R(x + 23, f - 14, 7, 5, C.b); R(x + 24, f - 16, 5, 2, C.W); }
+    if (m === 0) { person(anyone(hash(n, k + 4)), x + 3, f); R(x + 19, f - 9, 17, 2, C.k); R(x + 21, f - 7, 2, 7, C.k); R(x + 32, f - 7, 2, 7, C.k); R(x + 23, f - 14, 7, 5, C.b); R(x + 24, f - 16, 5, 2, C.W); }
     if (m === 1) { R(x + 7, y + 5, 11, 14, C.k); R(x + 8, y + 6, 9, 12, C.c); R(x + 10, y + 8, 5, 5, C.r); R(x + 10, y + 14, 5, 1, C.k); R(x + 23, y + 5, 11, 14, C.k); R(x + 24, y + 6, 9, 12, C.g); R(x + 24, y + 12, 9, 3, C.k); }
-    if (m === 2) { for (let i = 0; i < 12; i++) R(x + 5 + i, f - 9 - i * .7, 2, 2, C.w); R(x + 7, f - 8, 1, 8, C.k); R(x + 15, f - 13, 1, 13, C.k); spr(SP.woman, x + 21, f - 19); }
+    if (m === 2) { for (let i = 0; i < 12; i++) R(x + 5 + i, f - 9 - i * .7, 2, 2, C.w); R(x + 7, f - 8, 1, 8, C.k); R(x + 15, f - 13, 1, 13, C.k); person(anyone(hash(n, k + 5)), x + 18, f); }
     if (m === 3) { R(x + 5, f - 8, 24, 5, C.r); R(x + 5, f - 12, 24, 4, '#8e2015'); R(x + 6, f - 3, 2, 3, C.k); R(x + 26, f - 3, 2, 3, C.k); R(x + 33, f - 5, 5, 5, C.k); R(x + 35, f - 13, 1, 8, '#2f5a36'); R(x + 32, f - 14, 3, 4, '#2f5a36'); R(x + 36, f - 15, 3, 5, '#2f5a36'); }
     if (m === 4) { R(x + 8, f - 10, 24, 2, C.k); R(x + 10, f - 8, 1, 8, C.k); R(x + 29, f - 8, 1, 8, C.k); R(x + 12, f - 15, 4, 5, '#b9571a'); R(x + 13, f - 17, 2, 2, C.c); R(x + 19, f - 14, 3, 4, C.W); R(x + 25, f - 16, 3, 6, '#2f5a36'); R(x + 17, y + 3, 8, 6, C.c); R(x + 20, y + 4, 1, 3, C.k); }
-    if (m === 5) { spr(SP.man, x + 4, f - 19); spr(SP.woman, x + 24, f - 19); R(x + 15, y + 4, 8, 3, C.c); }
+    if (m === 5) { const a = hash(n, k + 6) * people.length | 0; R(x + 15, y + 4, 8, 3, C.c); person(people[a], x + 1, f); person(people[(a + 1) % people.length], x + 21, f); }
   }
   function draw(t) {
     drawT = t;
@@ -61,11 +62,11 @@ car: ['..........kkkkkkkkk...........','.........kbbbbkbbbbk..........','.......
     const gy = Y(-POD), wing = sh + (small ? 30 : 67); if (gy - 100 < H) centre(tx, sh, tw, wing, gy, night, t);
     const ry = Y(71 * FH); if (ry > -60) { R(tx + 6, ry - 10, tw - 12, 10, C.k); const on = still.matches || (t / 700 | 0) % 6; ['K', '&', 'M'].forEach((c, i) => { g.fillStyle = on || i ? C.r : '#5a2350'; g.fillText(c, tx + tw / 2 + 12 - i * 12, ry - 24); }); R(tx + tw / 2 - 18, ry - 14, 36, 2, C.g); }
     // elevator
-    if (riding || alt > 0) { const y = base - FH; R(tx + sh / 2, 0, 1, Math.max(0, y + 2), '#a38a6a'); R(tx + 1, y + 2, sh - 2, FH - 3, C.g); R(tx + 3, y + 5, sh - 6, FH - 9, C.c); R(tx + 3, y + 5, sh - 6, 2, '#fff6de'); spr(SP[who], tx + 8, base - 23); }
+    if (riding || alt > 0) { const y = base - FH; R(tx + sh / 2, 0, 1, Math.max(0, y + 2), '#a38a6a'); R(tx + 1, y + 2, sh - 2, FH - 3, C.g); R(tx + 3, y + 4, sh - 6, FH - 8, C.c); R(tx + 3, y + 4, sh - 6, 2, '#fff6de'); person(me(), tx + 5, base - 4); }
     // street
     if (gy < H) { const rail = tx + sh - 1 - wing; for (let x = 0; x < rail; x += 9) R(x, gy - 9, 1, 9, C.k); R(0, gy - 10, rail, 1, C.k); R(0, gy - 6, rail, 1, C.k); R(0, gy, W, H - gy, '#2f2434'); R(0, gy, W, 3, C.b); R(0, gy + 3, W, 1, C.k); for (let x = 4; x < W; x += 22) R(x, gy + 15, 11, 2, C.c);
       const lx = tx - 34; R(lx, gy - 40, 2, 40, C.k); R(lx - 6, gy - 41, 10, 2, C.k); R(lx - 8, gy - 39, 5, 3, C.y);
-      if (!riding && !alt) { const mx = tx - 20; R(mx - 1, gy - 1, 14, 1, C.k); spr(SP[who], mx, gy - 19); R(mx + 10, gy - 9, 7, 5, C.w); R(mx + 12, gy - 10, 3, 1, C.k); if (tx > 90) spr(SP.goose, tx - 58 + (still.matches ? 0 : (t / 900 | 0) % 2), gy - 14); }
+      if (!riding && !alt) { const mx = tx - 20; R(mx - 1, gy - 1, 14, 1, C.k); const c = me(); if (c) { const bag = mx - 2 + c.hand; person(c, mx - 3, gy); R(bag, gy - 9, 7, 5, C.w); R(bag + 2, gy - 10, 3, 1, C.k); } if (tx > 90) spr(SP.goose, tx - 58 + (still.matches ? 0 : (t / 900 | 0) % 2), gy - 14); }
       const cx = still.matches ? W * .3 : (t / 28) % (W + 260) - 40; spr(SP.car, Math.round(cx), gy + 5); }
   }
   // ---- the view from Riverside Drive: Detroit, the Ambassador Bridge, the river
@@ -143,6 +144,7 @@ car: ['..........kkkkkkkkk...........','.........kbbbbkbbbbk..........','.......
     set(f) { alt = goal = f; draw(performance.now()); },
     board(b) { riding = b; draw(performance.now()); },
     to(f, cb) { from = alt; goal = f; t0 = performance.now(); dur = 500 + Math.abs(f - from) * 130; if (f === alt) { cb && cb(); return; } landed = cb; },
+    people(list) { people = list; draw(performance.now()); },
     cast(w) { if (w) { who = w; draw(performance.now()); } return who; }
   };
 })();

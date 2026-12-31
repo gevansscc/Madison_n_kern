@@ -12,7 +12,7 @@
   const today = () => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5; };
 
   // ---- saving (this browser only)
-  let st = { hist: {}, best: 0, sound: true, who: 'man', live: null, crew: ['', ''] };
+  let st = { hist: {}, best: 0, sound: true, who: '', live: null, crew: ['', ''] };
   try { Object.assign(st, JSON.parse(localStorage.getItem('mk1') || '{}')); } catch (e) {}
   const save = () => { try { localStorage.setItem('mk1', JSON.stringify(st)); } catch (e) {} };
   Scene.cast(st.who);
@@ -52,11 +52,16 @@
         <button id="b-acc"><b>Accounts</b><small>Pick a topic</small></button>
         <button id="b-party"><b>Pitch meeting</b><small>Pass around, 2 to 8 players</small></button>
         ${online ? `<button id="b-board"><b>Leaderboard</b><small id="top">${topLine()}</small></button>` : '<button id="b-how"><b>House rules</b><small>How scoring works</small></button>'}</div>
-      <div class="row foot">${online ? '<button class="plain" id="b-how">House rules</button>' : ''}<button class="plain" id="b-who">Switch character</button><button class="plain" id="b-snd">Sound ${st.sound ? 'on' : 'off'}</button>${s ? `<span>Streak: ${s} day${s > 1 ? 's' : ''}</span>` : ''}${st.best ? `<span>Best: ${st.best}</span>` : ''}</div>`;
+      <div class="row foot">${online ? '<button class="plain" id="b-how">House rules</button>' : ''}<button class="plain" id="b-who"${Cast.list.length ? '' : ' hidden'}>Switch character</button><button class="plain" id="b-snd">Sound ${st.sound ? 'on' : 'off'}</button>${s ? `<span>Streak: ${s} day${s > 1 ? 's' : ''}</span>` : ''}${st.best ? `<span>Best: ${st.best}</span>` : ''}</div>`;
     on('b-day', () => done ? results({ mode: 'daily', day: today(), set: byText(done.map(x => x.q), daily(issue())), log: done, seen: true }) : start('daily'));
     on('b-over', () => start('over')); on('b-acc', accounts); on('b-party', partySetup); on('b-how', rules); on('b-board', () => board('today'));
-    on('b-who', () => { st.who = Scene.cast(st.who === 'man' ? 'woman' : 'man'); save(); });
+    on('b-who', casting);
     on('b-snd', e => { st.sound = !st.sound; save(); e.target.textContent = 'Sound ' + (st.sound ? 'on' : 'off'); if (st.sound) sfx.ding(); });
+  }
+  function casting() {
+    screen(`<div class="card"><h2>Who's going up?</h2><div class="cast">${Cast.list.map((c, i) => `<button data-c="${i}" aria-pressed="${c.id === st.who}"><img src="${c.art.toDataURL()}" alt="" width="64" height="88"><b>${esc(c.name)}</b>${c.by ? `<small>by ${esc(c.by)}</small>` : ''}</button>`).join('')}</div><button id="b-home">Back to the lobby</button></div>`, true);
+    view.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { st.who = Scene.cast(Cast.list[b.dataset.c].id); save(); view.querySelectorAll('[data-c]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+    on('b-home', home);
   }
   function rules() {
     screen(`<div class="card"><h2>House rules</h2><p style="margin:14px 0">Seven prompts, ${SECS} seconds each. Type any answer that fits. A wrong guess costs nothing but time, so keep trying until the cigarette burns down. Small typos are forgiven. The rarer your answer, the more points, and every 10 points is one floor.</p>
@@ -197,6 +202,8 @@
   }
   globalThis.MK = { find, daily, norm };
   view.innerHTML = '<h1>Madison<br>&amp; Kern</h1><p class="lead">Unlocking the filing cabinets.</p>';
-  loadBank().then(() => { home(); if (online) Board.init(boardChanged); }, () => {
+  // the game still runs if no character can be read; the tower is just empty
+  const meet = Cast.load().catch(() => {}).then(() => { Scene.people(Cast.list); const old = { man: 'art-director.svg', woman: 'copywriter.svg' }[st.who] || st.who; st.who = (Cast.list.find(c => c.id === old) || Cast.list[0] || { id: '' }).id; Scene.cast(st.who); });
+  Promise.all([loadBank(), meet]).then(() => { home(); if (online) Board.init(boardChanged); }, () => {
     view.innerHTML = `<h1>Madison<br>&amp; Kern</h1><p class="lead">${location.protocol === 'file:' ? "The questions can't load when the page is opened straight from a folder. Open it from its web address instead; README.md explains how." : "The questions didn't load. Check your connection and reload the page."}</p>`; });
 }
