@@ -83,13 +83,19 @@ car: ['..........kkkkkkkkk...........','.........kbbbbkbbbbk..........','.......
     const tube = (o, w, h, sd) => { const c = rx + o * k; B(c, w, h, mid); B(c, w - 2, 2, lite, h - 4); R(c - w * k / 2, y - h * k, Math.max(1, 2 * k), h * k, lite); for (let b = 4; b < w - 1; b += 3) if (k > .8) R(c + (b - w / 2) * k, y - (h - 6) * k, 1, (h - 14) * k, mix(mid, '#17111c', .35)); lit(c, w, h, sd, 7); };
     tube(-15, 12, 78, 11); tube(15, 12, 78, 12); tube(0, 19, 116, 13); B(rx, 13, 4, mid, 116); B(rx, 1, 8, mid, 120); tube(-24, 13, 72, 14); tube(24, 13, 72, 15); B(rx, 66, 11, mid); R(rx - 32 * k, y - 6 * k, 64 * k, 1, C.g);
   }
+  // 3x5 letters, one row of dots per string, for the sign on each bridge tower
+  const TINY = {A:['.#.','#.#','###','#.#','#.#'],B:['##.','#.#','##.','#.#','##.'],D:['##.','#.#','#.#','#.#','##.'],E:['###','#..','##.','#..','###'],G:['.##','#..','#.#','#.#','.##'],I:['###','.#.','.#.','.#.','###'],M:['#.#','###','###','#.#','#.#'],O:['###','#.#','#.#','#.#','###'],R:['##.','#.#','##.','#.#','#.#'],S:['.##','#..','.#.','..#','##.']};
+  function bridgeSign(x, y, n) {
+    R(x, y, 43, 15, C.k); const c = mix(C.c, '#ff5a3c', n); // cream by day, red neon by night
+    ['AMBASSADOR', 'BRIDGE'].forEach((word, line) => { const x0 = x + 2 + (line ? 8 : 0); [...word].forEach((ch, i) => TINY[ch].forEach((row, dy) => [...row].forEach((d, dx) => { if (d === '#') R(x0 + i * 4 + dx, y + 2 + line * 6 + dy, 1, 1, c); }))); });
+  }
   function bridge(y, k, n) { // Ambassador Bridge, drawn large because it's nearer than the skyline
-    const c = mix('#4d1420', '#120d18', n), a = W * .05, b = W * .36, top = y - 172 * k, deck = y - 50 * k;
+    const c = mix('#4d1420', '#120d18', n), a = W * .05, b = W * .36, top = Math.max(22, y - 172 * k), deck = y - 50 * k;
     const low = (b - a) / 2, sag = x => { const u = (x - a - low) / low; return deck - 7 * k - (deck - top - 7 * k) * u * u; };
     R(-2, deck, W * .47, 3, c); for (let x = -2; x < W * .46; x += 5) R(x, deck + 3, 1, 3, c); R(-2, deck + 6, W * .46, 1, c);
     for (let x = Math.round(a); x <= b; x += 1) { const v = sag(x); R(x, v, 1, 2, c); if ((x - Math.round(a)) % 6 === 0) { R(x, v, 1, deck - v, c); R(x, v - 1, 1, 1, C.g); } }
     for (let x = Math.round(b); x < W * .46; x++) { const v = top + (deck - top) * (x - b) / (W * .1); if (v < deck) R(x, v, 1, 2, c); } for (let x = 0; x < a; x++) R(x, top + (a - x) * 4 * k, 1, 4, c);
-    for (const p of [a, b]) { for (const s of [-6, 5]) R(p + s * k, top, 3 * k, y - top, c); R(p - 7 * k, top - 3, 16 * k, 4, c); for (let v = top + 14 * k; v < y - 8; v += 24 * k) { R(p - 6 * k, v, 14 * k, 2, c); if (v + 24 * k < deck) for (let q = 0; q < 11; q++) { R(p + (q - 5) * k, v + q * 2.1 * k, 1, 2, c); R(p + (6 - q) * k, v + q * 2.1 * k, 1, 2, c); } } R(p, top - 6, 2, 3, C.r); }
+    for (const p of [a, b]) { for (const s of [-6, 5]) R(p + s * k, top, 3 * k, y - top, c); R(p - 7 * k, top - 3, 16 * k, 4, c); for (let v = top + 14 * k; v < y - 8; v += 24 * k) { R(p - 6 * k, v, 14 * k, 2, c); if (v + 24 * k < deck) for (let q = 0; q < 11; q++) { R(p + (q - 5) * k, v + q * 2.1 * k, 1, 2, c); R(p + (6 - q) * k, v + q * 2.1 * k, 1, 2, c); } } R(p, top - 21, 2, 3, C.r); bridgeSign(Math.max(1, Math.round(p - 21)), Math.round(top) - 18, n); }
   }
   function river(y, k, rx, sr, n, t) {
     if (y >= H) return; const m = still.matches ? 0 : t; R(0, y, W, H - y, mix('#1d5a60', '#132a3e', n)); R(0, y, W, 1, mix('#e07a3a', '#6a4a78', n));
